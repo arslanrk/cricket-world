@@ -209,6 +209,16 @@ p {
   color: #062330;
   border-color: transparent;
 }
+#timing:not(:empty) {
+  display: block;
+  margin: 2px 0 3px;
+  font: 700 12px/1.2 Inter, sans-serif;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #ffd38a;
+}
+#timing[data-grade="Perfect"] { color: var(--mint); }
+#timing[data-grade="Good"] { color: #9ddcff; }
 #live {
   border-radius: 36px;
   gap: 20px;

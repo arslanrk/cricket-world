@@ -691,13 +691,14 @@ export function stadium(canvas) {
         home,
         reset,
       );
+    const adjustY = ((view.contactHeight ?? 0.55) - 0.55) * 0.36;
     bat.position.set(
       move(
         Math.min(0.48, a * (a < 1 ? 0.17 : 0.28)),
-        0.184,
+        0.184 + line * 0.5,
         -0.25 + aim * 0.17,
       ),
-      move(-0.34 - 0.205 * lift + 0.005 * Math.sin(time * 2), -0.44, -0.32),
+      move(-0.34 - 0.205 * lift + 0.005 * Math.sin(time * 2), -0.44 + adjustY, -0.32),
       move(-0.88, -1.05, -0.86),
     );
     bat.rotation.set(
@@ -715,8 +716,8 @@ export function stadium(canvas) {
       const lower = shot ? T.MathUtils.smoothstep(elapsed, 0.29, 0.75) : 0;
       const readyY = -0.227 - 0.082 * lift + 0.004 * Math.sin(time * 1.8);
       bat.position.set(
-        move(home, 0.26, -0.19 + aim * 0.14),
-        move(readyY, -0.33, -0.16) - lower * 0.71,
+        move(home, 0.26 + line * 0.5, -0.19 + aim * 0.14),
+        move(readyY, -0.33 + adjustY, -0.16) - lower * 0.71,
         move(-0.694, -0.76, -0.68),
       );
       bat.rotation.set(

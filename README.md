@@ -19,13 +19,13 @@ Drag the pitch before playing, or hold Shift and drag or use the right mouse but
 
 ## Batting
 
-Choose Enable camera and allow video access. Follow the prompts in the mirrored preview. Hold a green frame for just over a second to start, or choose Start now to skip alignment. Use How to play to adjust the resting bat angle. Keep the device still, face the light, and step back so both hands are visible. Leave space around you. Play empty-handed with hands together. Swing across the frame when the white contact ring turns green. The small bar below the mirrored preview shows motion. Shot power shows live swing strength and then the timing-adjusted power of a hit until the next delivery. Swing across your body to hit square on either side. A left or right arrow shows the direction detected in the mirrored preview. The tracker can bridge up to 140 ms with one wrist hidden after seeing both hands together. Fast, well-timed swings can score boundaries.
+Choose Enable camera and allow video access. Follow the prompts in the mirrored preview. Hold a green frame for just over a second to start, or choose Start now to skip alignment. Use How to play to adjust the resting bat angle. Keep the device still, face the light, and step back so both hands are visible. Leave space around you. Play empty-handed with hands together. Swing across the frame when the white contact ring turns green. The small bar below the mirrored preview shows motion. Shot power shows live swing strength and then the timing-adjusted power of a hit until the next delivery. Swing across your body to hit square on either side. A left or right arrow shows the direction detected in the mirrored preview. The tracker can bridge up to 140 ms with one wrist hidden after seeing both hands together. Fast, well-timed swings can score boundaries. After each delivery the timing label shows Perfect, Good, Early, Late or No swing. Timing is independent of swing power. The bat animation follows the line and height of the delivery. Contact uses a timing window, with launch speed and elevation estimated from the stroke and incoming ball.
 
 Space or a tap plays straight. Arrow keys or a swipe aim left and right. Escape pauses and releases the camera. Resuming starts a fresh delivery with the existing score.
 
 ## Implementation and testing
 
-Three.js renders the pitch, players, bat and ball. The game uses a generated stadium backdrop and simplified scoring. In Broadcast view, a field camera follows the ball to the rope or through the pickup and return throw. Nine fielders predict intercepts and chase with individual reaction delays. A ball reaching the boundary on the full scores six. A ball reaching it after a bounce scores four. When a fielder stops the shot, power and time to interception determine one or two runs. Pausing after contact completes the play. Run node fielding.test.js to verify interception and boundary outcomes. Deliveries slow near contact for camera play. Run node physics.test.js to verify flight and contact. Every third delivery uses a shorter spin run-up and changes line after the bounce. A mistimed loft can be caught.
+Three.js renders the pitch, players, bat and ball. The game uses a generated stadium backdrop and simplified scoring. In Broadcast view, a field camera follows the ball to the rope or through the pickup and return throw. Nine fielders predict intercepts and chase with individual reaction delays. A ball reaching the boundary on the full scores six. A ball reaching it after a bounce scores four. When a fielder stops the shot, power and time to interception determine one or two runs. Pausing after contact completes the play. Run node fielding.test.js to verify interception and boundary outcomes. Deliveries slow near contact for camera play. Run node physics.test.js to verify flight and contact. Each ball is selected from yorkers, in-swing, out-swing, slower balls, good length, off spin, leg spin and bouncers. Consecutive balls differ. A missed bouncer above the stumps scores a dot ball. A mistimed loft can be caught.
 
 ## Camera tracking
 
@@ -37,9 +37,17 @@ Run node sides.test.js to verify side shots and node sidecamera.test.mjs with th
 
 With the dev server on port 5173 and Chrome installed, run node test.mjs for a Playwright smoke test using a synthetic moving video stream. This tests motion scoring, camera release, keyboard mode and a missed delivery. Actual responsiveness depends on frame rate, lighting and hardware.
 
+## Development checks
 
+See [ROADMAP.md](ROADMAP.md) for release plans. Run these checks from the project root.
 
+    npm run build
+    node --test *.test.js
 
+With Chrome installed and the local server running on port 5173, run the following checks individually. Camera tests use simulated input.
 
-
-
+    node gameplay.test.mjs
+    node test.mjs
+    node input.test.mjs
+    node sidecamera.test.mjs
+    node eyes.test.mjs

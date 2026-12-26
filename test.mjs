@@ -41,11 +41,15 @@ try {
     true,
   );
   await page.click("#keys");
+  // The next ball is random and a bouncer can clear the stumps.
+  await page.waitForFunction(() => document.querySelector("b").textContent.includes("Get ready"));
+  const short = (await page.locator("b").innerText()).includes("Bouncer");
   await page.waitForFunction(
     () => document.querySelector("#overs").textContent === "0.2",
   );
-  assert.match(await page.locator("#runs").innerText(), /\/1$/);
-  console.log("Motion, camera release, pause, resume and wicket passed");
+  assert.ok((await page.locator("#runs").innerText()).endsWith(short ? "/0" : "/1"));
+  assert.equal(await page.locator("#timing").textContent(), "No swing");
+  console.log("Motion, camera release, pause, resume and missed delivery passed");
 } finally {
   await browser.close();
 }

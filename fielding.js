@@ -23,8 +23,8 @@ function reach(t, speed) {
 }
 
 // Plan once at contact. The render frame rate never affects interceptions.
-export function fieldPlay(origin, dir, power, loft = false) {
-  const travel = struck(origin, dir, power, loft);
+export function fieldPlay(origin, dir, power, loft = false, launch) {
+  const travel = struck(origin, dir, power, loft, launch);
   const angle = dir * 0.91,
     dx = Math.sin(angle),
     dz = -Math.cos(angle);

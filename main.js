@@ -1,8 +1,8 @@
 import { setupGuide } from "./setup.js";
 import { stands } from "./ambience.js";
-import { resolveSwing, refineSwing } from "./batting.js";
+import { resolveSwing, refineSwing, timingLabel, launchVelocity } from "./batting.js";
 import { fieldPlay } from "./fielding";
-import { delivery } from "./physics";
+import { bowl } from "./physics";
 import "./style.css";
 import { stadium } from "./stadium";
 import { cameraInput } from "./camera";
@@ -167,13 +167,22 @@ $("#close").onclick = () => dialog.close();
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) pause();
 });
+let grade;
+function showTiming(value) {
+  const el = $("#timing");
+  el.dataset.grade = value;
+  el.textContent = value;
+}
 function next(delay) {
   showPower(0);
   start = clock() + delay;
-  const spin = history.length % 3 === 2;
-  duration = (spin ? 1.18 : 0.93) + Math.random() * 0.23;
-  line = (Math.random() - 0.5) * 0.22;
-  path = delivery(duration, line, spin);
+  path = bowl(history.length ? path?.name : null);
+  duration = path.duration;
+  const [x, y] = path.position(duration);
+  line = x;
+  view.contactHeight = y;
+  grade = timingLabel(null);
+  showTiming("");
   bounced = false;
   done = false;
   shot = null;
@@ -398,6 +407,8 @@ function swing(dir, power = 1, lift = 1, stroke = null, refining = false) {
   const onset = swingTime - start;
   const delta = onset - duration - (stroke ? 0.028 + delay : 0);
   const hit = resolveSwing(dir, power, lift, delta, !!stroke);
+  if (!hit && shot) return;
+  grade = timingLabel(delta, !!stroke && Math.abs(dir) >= 0.27);
   showPower(hit?.strength ?? 0);
   if (!hit) return;
   const contact =
@@ -411,11 +422,14 @@ function swing(dir, power = 1, lift = 1, stroke = null, refining = false) {
       (stroke.type ?? "Side shot") +
       (dir > 0 ? " →" : "")
     : stroke?.type;
+  const origin = path.position(contact);
+  const launch = launchVelocity(hit, path.pace, origin[1], lift);
+  view.contactHeight = origin[1];
   shot = {
     type: label,
     t: contact,
     windup: Math.max(0.001, contact - onset),
-    ...fieldPlay(path.position(contact), hit.direction, hit.value, hit.loft),
+    ...fieldPlay(origin, hit.direction, hit.value, hit.loft, launch),
   };
 }
 function announce(value) {
@@ -501,14 +515,13 @@ function frame() {
             ? "Keep hands visible"
             : "Space or tap to swing"
           : t < duration - 0.13
-            ? path.spin
-              ? "Spin · Get ready"
-              : "Get ready"
+            ? path.name + " · Get ready"
             : "Swing!";
 
       if (shot && t >= shot.t) {
         if (!shot.started) {
           shot.started = true;
+          showTiming(grade);
           impactSound(shot.power);
         }
         const elapsed = t - shot.t;
@@ -529,8 +542,11 @@ function frame() {
             metres +
             " m";
         }
-      } else if (!shot && t >= path.impact)
-        result("W", swingTime < start ? "Bowled!" : "Too early · Wicket");
+      } else if (!shot && t >= path.impact) {
+        showTiming(grade);
+        if (path.hitsStumps) result("W", "Bowled!");
+        else result(0, "Over the stumps · Dot ball");
+      }
     }
     if (shot?.started) {
       pos = shot.position(t - shot.t);
@@ -553,7 +569,7 @@ function frame() {
         pos = [
           x + 1.7 * d,
           Math.max(0.066, y + 0.65 * d - 4.905 * d * d),
-          -2.8 * d,
+          (path.hitsStumps ? -2.8 : 8) * d,
         ];
       }
     }
@@ -584,7 +600,7 @@ function frame() {
     line,
     active && !done && t >= duration - 0.13,
     done,
-    active && done && !shot,
+    active && done && !shot && path.hitsStumps,
     path?.impact ?? 0,
     active && shot?.started && t >= shot.t ? shot : null,
     stance,
