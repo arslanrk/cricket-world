@@ -474,10 +474,13 @@ export function stadium(canvas) {
   // Padded fingers curl around the grip, with the wrists leading into the shot.
   for (const side of [-1, 1]) {
     const glove = group(bat, 0, side * 0.061, 0.008);
-    glove.rotation.y = side * 0.37;
+    // Top hand leads with the left wrist, bottom hand with the right.
+    const padding = group(glove, 0, 0, 0);
+    padding.scale.x = -side;
+    glove.rotation.y = side * 0.25;
     const pad = (x, y, z, w, h, d, color) => {
       const part = mesh(
-        glove,
+        padding,
         new RoundedBoxGeometry(w, h, d, 2, 0.009),
         color,
         x,
@@ -495,7 +498,7 @@ export function stadium(canvas) {
     }
     pad(0.059, -0.005, 0.018, 0.036, 0.088, 0.081, 0xf4f6ef);
     pad(0.065, -0.005, 0.024, 0.033, 0.069, 0.08, 0x068c79);
-    const wrist = group(glove, 0.071, -0.01, 0);
+    const wrist = group(glove, -side * 0.071, -0.01, 0);
     wrists.push({ wrist, side });
     mesh(
       wrist,
@@ -692,39 +695,28 @@ export function stadium(canvas) {
         reset,
       );
     const adjustY = ((view.contactHeight ?? 0.55) - 0.55) * 0.36;
+    // The blade extends along local +Y. Keep its toe below the two hands
+    // in guard, then swing through vertical before lifting over the lead shoulder.
+    const depth = immersive ? 0.87 : 1.06;
+    const narrow = 1 - T.MathUtils.smoothstep(a, 0.5, 1.1);
+    const home = Math.min(0.27, a * 0.36);
+    // Pick up the bat as the ball approaches, keeping the central line clear.
+    const pickup = T.MathUtils.smoothstep(phase / duration, 0.42, 0.87) *
+      (1 - T.MathUtils.smoothstep(phase - duration, 0.16, 0.52));
+    const readyY = -0.235 + lift * 0.105 + 0.004 * Math.sin(time * 1.8)
+      + 0.035 * pickup - 0.13 * narrow;
+    const lower = shot ? T.MathUtils.smoothstep(elapsed, 0.29, 0.75) : 0;
     bat.position.set(
-      move(
-        Math.min(0.48, a * (a < 1 ? 0.17 : 0.28)),
-        0.184 + line * 0.5,
-        -0.25 + aim * 0.17,
-      ),
-      move(-0.34 - 0.205 * lift + 0.005 * Math.sin(time * 2), -0.44 + adjustY, -0.32),
-      move(-0.88, -1.05, -0.86),
+      move(home, 0.18 + line * 0.5, -0.24 + aim * 0.15),
+      move(readyY, -0.13 + adjustY, -0.12) - lower * 0.71,
+      move(-depth, -depth - 0.15, -depth),
     );
     bat.rotation.set(
-      move(-1.84 + 1.54 * lift, -0.53, -0.24),
-      move(-0.32, 0.08 - aim * 0.22, 0.52),
-      move(
-        (0.28 - 0.65 * lift) * Math.min(1, a) + 0.013 * Math.sin(time * 1.7),
-        0.62,
-        1.06 - aim * 0.52,
-      ),
+      move(0.56, 0.53, -0.32),
+      move(0.16, -aim * 0.24, -0.46),
+      move(-pi + (0.33 + 0.82 * lift + 0.25 * pickup) * Math.min(1, a + 0.1), -pi - 0.16, -pi - 2.18 + aim * 0.75),
     );
-
     if (immersive) {
-      const home = Math.min(0.46, 0.26 * a);
-      const lower = shot ? T.MathUtils.smoothstep(elapsed, 0.29, 0.75) : 0;
-      const readyY = -0.227 - 0.082 * lift + 0.004 * Math.sin(time * 1.8);
-      bat.position.set(
-        move(home, 0.26 + line * 0.5, -0.19 + aim * 0.14),
-        move(readyY, -0.33 + adjustY, -0.16) - lower * 0.71,
-        move(-0.694, -0.76, -0.68),
-      );
-      bat.rotation.set(
-        move(-1.94 + lift * 1.56, -0.96, -0.64),
-        move(-0.17 - 0.23 * lift, aim * 0.16, 0.41),
-        move((0.38 - 0.72 * lift) * Math.min(1, a), 0.34, 1.25 - aim * 0.61),
-      );
       bat.position.y -= Math.min(0.6, glance * 0.6);
       bat.position.x += Math.sin(camera.rotation.y) * 0.23;
     }
@@ -741,14 +733,16 @@ export function stadium(canvas) {
       immersive ? Math.min(1, 0.72 + a * 0.19) : Math.min(1, 0.74 + a * 0.25),
     );
 
+    // Draw the trailing elbow in as the hands cross the body.
+    const across = finish * (1 - reset);
     for (const { wrist, side } of wrists) {
       wrist.getWorldPosition(wristPoint);
       camera.worldToLocal(wristPoint);
       wristPoint
         .set(
-          0.38 + side * 0.24 - wristPoint.x,
-          -0.98 - wristPoint.y,
-          -0.53 - wristPoint.z,
+          (side > 0 ? 1.32 - 0.81 * across : -0.55) - wristPoint.x,
+          (side > 0 ? -0.49 - 0.62 * across : -0.98) - wristPoint.y,
+          -0.32 + 0.27 * across - wristPoint.z,
         )
         .normalize();
       wrist.parent
