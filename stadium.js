@@ -467,49 +467,49 @@ export function stadium(canvas) {
   for (let y = 0.055; y < 0.124; y += 0.008)
     rod(bat, 0, y, 0, 0.022, 0.004, 0x20a995).castShadow = false;
 
-  const wrists = [];
-  const axis = new T.Vector3(0, -1, 0);
-  const rotation = new T.Quaternion(),
-    wristPoint = new T.Vector3();
-  // Padded fingers curl around the grip, with the wrists leading into the shot.
+
+  const handsOnBat = [];
+  const arm = new T.Vector3(), handle = new T.Vector3(), normal = new T.Vector3();
+  const frame = new T.Matrix4(), inverseBat = new T.Quaternion();
+  // Each fist wraps the handle at its own pivot. +X runs from palm to elbow,
+  // +Y across the knuckles. The cuff and sleeve share the palm's frame.
   for (const side of [-1, 1]) {
-    const glove = group(bat, 0, side * 0.061, 0.008);
-    // Top hand leads with the left wrist, bottom hand with the right.
-    const padding = group(glove, 0, 0, 0);
-    padding.scale.x = -side;
-    glove.rotation.y = side * 0.25;
-    const pad = (x, y, z, w, h, d, color) => {
-      const part = mesh(
-        padding,
-        new RoundedBoxGeometry(w, h, d, 2, 0.009),
-        color,
-        x,
-        y,
-        z,
-      );
+    const hand = group(bat, 0, side * 0.06, 0);
+    handsOnBat.push({ hand, side });
+    const pads = group(hand, 0, 0, 0);
+    pads.scale.z = -side;
+    const ivory = 0xfffaf0, navy = 0x122b42, jade = 0x009788;
+    function pad(x, y, z, w, h, d, color, radius = 0.01) {
+      const part = mesh(pads, new RoundedBoxGeometry(w, h, d, 3, radius),
+        color, x, y, z);
       part.castShadow = false;
       return part;
-    };
-    pad(0.012, 0, 0.009, 0.089, 0.114, 0.079, 0x152b3e);
-    for (let i = 0; i < 4; i++) {
-      const y = (i - 1.5) * 0.027;
-      pad(0.017, y, 0.051, 0.064, 0.025, 0.026, 0xfffaf2);
-      pad(-0.028, y, 0.036, 0.031, 0.025, 0.04, 0xf4ede3).rotation.y = -0.68;
     }
-    pad(0.059, -0.005, 0.018, 0.036, 0.088, 0.081, 0xf4f6ef);
-    pad(0.065, -0.005, 0.024, 0.033, 0.069, 0.08, 0x068c79);
-    const wrist = group(glove, -side * 0.071, -0.01, 0);
-    wrists.push({ wrist, side });
-    mesh(
-      wrist,
-      new T.CylinderGeometry(0.042, 0.088, 0.84, 18),
-      0x995536,
-      0,
-      -0.42,
-      0,
-    ).castShadow = false;
-    rod(wrist, 0, -0.05, 0, 0.057, 0.079, 0xf7f6ea).castShadow = false;
-    rod(wrist, 0, -0.047, 0, 0.058, 0.029, 0x102c43).castShadow = false;
+    pad(0.007, 0, 0, 0.114, 0.103, 0.092, navy, 0.032);
+    pad(0.045, 0, 0, 0.087, 0.103, 0.094, 0xe4e9e6, 0.029);
+    // Stagger the padded knuckles and curve the fingertips around the grip.
+    for (let i = 0; i < 4; i++) {
+      const y = (i - 1.5) * 0.025;
+      const tip = -0.044 + 0.004 * (i - 1) ** 2;
+      pad(tip, y, 0.017, 0.034, 0.024, 0.066, ivory).rotation.y = -0.42;
+      pad(tip + 0.029, y, 0.044, 0.044, 0.024, 0.032, ivory).rotation.y = -0.15;
+      pad(0.031, y, 0.044, 0.044, 0.024, 0.029, ivory).rotation.y = 0.12;
+    }
+    pad(0.009, -0.038, -0.04, 0.084, 0.039, 0.037, ivory, 0.018)
+      .rotation.z = -0.32;
+    pad(0.057, 0, 0.037, 0.022, 0.085, 0.029, jade).rotation.y = 0.32;
+    const sleeve = group(hand, 0, 0, 0);
+    sleeve.rotation.z = pi / 2;
+    const band = (at, top, bottom, length, color) => {
+      mesh(sleeve, new T.CylinderGeometry(top, bottom, length, 28),
+        color, 0, -at, 0).castShadow = false;
+    };
+    band(0.54, 0.041, 0.084, 0.89, navy);
+    band(0.11, 0.05, 0.047, 0.078, ivory);
+    band(0.085, 0.051, 0.05, 0.008, navy);
+    band(0.111, 0.05, 0.049, 0.027, jade);
+    band(0.146, 0.048, 0.047, 0.008, navy);
+    band(0.176, 0.046, 0.047, 0.006, jade);
   }
 
   const legs = group(scene, -0.24, 0, 0);
@@ -703,7 +703,7 @@ export function stadium(canvas) {
     // Pick up the bat as the ball approaches, keeping the central line clear.
     const pickup = T.MathUtils.smoothstep(phase / duration, 0.42, 0.87) *
       (1 - T.MathUtils.smoothstep(phase - duration, 0.16, 0.52));
-    const readyY = -0.235 + lift * 0.105 + 0.004 * Math.sin(time * 1.8)
+    const readyY = -0.263 + lift * 0.092 + 0.004 * Math.sin(time * 1.8)
       + 0.035 * pickup - 0.13 * narrow;
     const lower = shot ? T.MathUtils.smoothstep(elapsed, 0.29, 0.75) : 0;
     bat.position.set(
@@ -712,9 +712,9 @@ export function stadium(canvas) {
       move(-depth, -depth - 0.15, -depth),
     );
     bat.rotation.set(
-      move(0.56, 0.53, -0.32),
+      move(0.52, 0.37, -0.32),
       move(0.16, -aim * 0.24, -0.46),
-      move(-pi + (0.33 + 0.82 * lift + 0.25 * pickup) * Math.min(1, a + 0.1), -pi - 0.16, -pi - 2.18 + aim * 0.75),
+      move(-pi + (0.27 + 0.7 * lift + 0.16 * pickup) * Math.min(1, a + 0.1), -pi - 0.16, -pi - 2.18 + aim * 0.75),
     );
     if (immersive) {
       bat.position.y -= Math.min(0.6, glance * 0.6);
@@ -733,25 +733,25 @@ export function stadium(canvas) {
       immersive ? Math.min(1, 0.72 + a * 0.19) : Math.min(1, 0.74 + a * 0.25),
     );
 
-    // Draw the trailing elbow in as the hands cross the body.
+    // Solve in bat space so camera turns and tracking don't twist the wrists.
+    // Limit tilt along the grip as the elbows tuck in during follow-through.
     const across = finish * (1 - reset);
-    for (const { wrist, side } of wrists) {
-      wrist.getWorldPosition(wristPoint);
-      camera.worldToLocal(wristPoint);
-      wristPoint
-        .set(
-          (side > 0 ? 1.32 - 0.81 * across : -0.55) - wristPoint.x,
-          (side > 0 ? -0.49 - 0.62 * across : -0.98) - wristPoint.y,
-          -0.32 + 0.27 * across - wristPoint.z,
-        )
-        .normalize();
-      wrist.parent
-        .getWorldQuaternion(rotation)
-        .invert()
-        .multiply(camera.quaternion);
-      wrist.quaternion
-        .setFromUnitVectors(axis, wristPoint)
-        .premultiply(rotation);
+    inverseBat.copy(bat.quaternion).invert();
+    for (const { hand, side } of handsOnBat) {
+      arm.set(
+        side < 0 ? -0.79 : 1.16 - 0.71 * across,
+        side < 0 ? -0.79 : -0.32 - 0.63 * across,
+        -0.13,
+      ).sub(bat.position).applyQuaternion(inverseBat)
+        .addScaledVector(hand.position, -bat.scale.x).normalize();
+      // Keep the grip stable even when an elbow lines up with the handle.
+      const tilt = T.MathUtils.clamp(arm.y, -0.25, 0.25);
+      arm.set(arm.x, 0, Math.max(0.14, arm.z)).normalize();
+      arm.y = tilt;
+      arm.normalize();
+      normal.set(-arm.z, 0, arm.x).normalize();
+      handle.crossVectors(normal, arm);
+      hand.quaternion.setFromRotationMatrix(frame.makeBasis(arm, handle, normal));
     }
     renderer.render(scene, fieldCam ?? camera);
   };

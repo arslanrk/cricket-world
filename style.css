@@ -706,6 +706,12 @@ nav {
     bottom: 90px;
   }
 }
+@media (max-aspect-ratio: 1/1) {
+  .pov.playing #power {
+    top: 74px;
+    bottom: auto;
+  }
+}
 @media (max-height: 530px) {
   .calibrating aside {
     width: min(96vw, 640px);
