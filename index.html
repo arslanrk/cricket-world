@@ -1,0 +1,143 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Crease | Motion Cricket</title>
+  </head>
+  <body class="pov">
+    <canvas id="field"></canvas>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 48 42" width="47" height="42">
+          <g fill="currentColor">
+            <path d="M0 14h19l-3 4H5zm1 9h14l2 4H6z" />
+            <circle cx="29" cy="21" r="18" />
+          </g>
+          <path
+            d="M16 34Q34 29 42 8M13 30Q30 25 38 5"
+            stroke="#092037"
+            stroke-width="2"
+            fill="none"
+          /></svg
+        >CREASE
+      </div>
+      <nav>
+        <button id="view" title="Switch camera (V)" aria-pressed="true">
+          Batter
+        </button>
+        <button id="cam" aria-label="Camera controls">
+          <i></i><span>Camera off</span></button
+        ><button id="sound" aria-label="Mute sound"></button
+        ><button id="help" aria-label="How to play"></button
+        ><button id="full" aria-label="Fullscreen"></button>
+      </nav>
+    </header>
+    <section id="score">
+      <div><label>SCORE</label><strong id="runs">0<span>/</span>0</strong></div>
+      <div><label>OVERS</label><strong id="overs">0.0</strong></div>
+      <div>
+        <label>THIS OVER</label>
+        <div id="balls"></div>
+      </div>
+    </section>
+    <aside hidden>
+      <div class="setup">
+        <h2>Find your stance</h2>
+        <p>
+          Face the camera. Fit your head, shoulders and hands inside the box.
+        </p>
+      </div>
+      <div class="preview">
+        <video muted playsinline autoplay></video
+        ><canvas id="skeleton" width="480" height="360"></canvas>
+        <div class="setup guide">
+          <svg viewBox="0 0 240 240" height="100%" aria-hidden="true">
+            <g
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-dasharray="5 4"
+            >
+              <ellipse cx="120" cy="44" rx="24" ry="31" />
+              <path
+                d="M105 71 L101 80 Q63 86 62 99 L49 152 L72 181 M135 71 L139 80 Q177 86 178 99 L191 152 L168 181 M83 107 L86 191 L82 227 M157 107 L154 191 L158 227"
+              />
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="setup">
+        <div id="cue" role="status">Starting camera…</div>
+        <div class="hold"><div></div></div>
+        <div class="actions">
+          <button id="cancelSetup">Cancel</button
+          ><button id="skip" class="primary">Start now</button>
+        </div>
+      </div>
+      <small>Motion</small>
+      <div id="meter"></div>
+    </aside>
+    <div
+      id="power"
+      role="meter"
+      aria-label="Shot power"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <div><span>SHOT POWER</span><output>0%</output></div>
+      <div class="segments"><div></div></div>
+    </div>
+    <main>
+      <div id="prompt">
+        <h1>Ready to bat?</h1>
+        <p>Drag to look around the pitch. Swing with your front camera.</p>
+        <div class="actions">
+          <button id="enable" class="primary"></button
+          ><button id="keys"></button>
+        </div>
+      </div>
+      <div id="live" hidden>
+        <b></b><button id="pause" aria-label="Pause"></button>
+      </div>
+    </main>
+    <dialog>
+      <h2>How to play</h2>
+      <div class="angle">
+        <label for="angle">RESTING BAT ANGLE</label
+        ><input type="range" min="0" max="100" value="42" id="angle" />
+        <div>Low <span>Raised</span></div>
+      </div>
+      <p>
+        In Batter view, face the camera when play begins. Lean or turn your head
+        to look around. You can also hold Shift and drag, or drag with the right
+        mouse button. Press V to switch to Broadcast view.
+      </p>
+      <p>
+        Follow the camera guide until the frame turns green. Hold your position
+        to start automatically. Shot power combines swing strength and timing.
+        Hold your hands together and swing across your body as the ball reaches
+        the bright marker. Leave room to move and play empty-handed.
+      </p>
+      <p>
+        Keep your shoulders, elbows and wrists in view. The green outline shows
+        tracking. Swing left or right to aim. A fast upward swing can clear the
+        boundary. Camera frames stay on this device.
+      </p>
+      <p>
+        Press Space or tap to drive straight. Use ← and → or swipe to aim. Press
+        Esc to pause.
+      </p>
+      <p>
+        Score as many runs as you can in 12 balls. Three wickets end the
+        innings.
+      </p>
+      <button class="primary" id="close">Got it</button>
+    </dialog>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
